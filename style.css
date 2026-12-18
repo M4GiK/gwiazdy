@@ -420,6 +420,23 @@ summary::-webkit-details-marker { color: var(--accent); }
   border: 1px solid #2a4a7a;
 }
 
+#panel-toggle {
+  display: none;
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 60;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #1a2d4d;
+  border: 1px solid var(--accent);
+  color: #fff;
+  font-size: 19px;
+  cursor: pointer;
+  box-shadow: 0 3px 14px rgba(0,0,0,0.5);
+}
+
 /* ---------- responsywnosc ---------- */
 @media (max-width: 900px) {
   aside {
@@ -429,7 +446,10 @@ summary::-webkit-details-marker { color: var(--accent); }
     box-shadow: -6px 0 24px rgba(0,0,0,0.55);
     width: 300px;
     min-width: 300px;
+    transition: transform 0.25s;
   }
+  aside.collapsed { transform: translateX(100%); }
+  #panel-toggle { display: block; }
   main { position: relative; }
 }
 

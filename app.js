@@ -1250,6 +1250,11 @@ document.getElementById('reset-btn').onclick = () => {
     showHint('Gra zresetowana — powodzenia!', null);
 };
 
+document.getElementById('panel-toggle').onclick = function () {
+    panel.classList.toggle('collapsed');
+    setTimeout(resize, 270);
+};
+
 document.getElementById('sound-toggle').onclick = function () {
     state.sound = !state.sound;
     this.textContent = state.sound ? '🔊' : '🔇';
@@ -1266,6 +1271,8 @@ setInterval(() => {
 /* ---------------- start ---------------- */
 
 window.addEventListener('resize', resize);
+
+if (window.innerWidth <= 900) panel.classList.add('collapsed');
 
 computePool();
 chipOrder = shuffle(state.pool);
