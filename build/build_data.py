@@ -13,7 +13,7 @@ names_src = json.load(open('starnames.json'))
 META = {
   'Ori': dict(pl='Orion', tier=1, desc='Najbardziej rozpoznawalny gwiazdozbiór zimowego nieba. Trzy gwiazdy w linii tworzą Pas Oriona; nad pasem czerwonawy olbrzym Betelgeza, pod pasem niebieskawy Rigel.'),
   'Cas': dict(pl='Kasjopeja', tier=1, desc='Charakterystyczny układ gwiazd w kształcie litery „W" na północnym niebie. Gwiazdozbiór okołobiegunowy — w Polsce widać go przez cały rok.'),
-  'UMa': dict(pl='Wielka Niedźwiedzica', tier=1, desc='Jej najjaśniejsze gwiazdy tworzą asteryzm Wielkiego Wozu. Przedłużenie linii tylnych gwiazd wozu (Merak–Dubhe) wskazuje Gwiazdę Polarną.'),
+  'UMa': dict(pl='Wielka Niedźwiedzica', tier=3, desc='Pełna figura niedźwiedzicy — znacznie więcej niż sam Wielki Wóz: z łapami i głową zwierzęcia. Wyzwanie dla zaawansowanych.'),
   'Gem': dict(pl='Bliźnięta', tier=1, desc='Dwa równoległe szeregi gwiazd z jasnym Kastorem i Polluksem u ich szczytu — mitologiczni bracia zaciśnięci w uścisku.'),
   'CMi': dict(pl='Mały Pies', tier=1, desc='Tylko dwie jasne gwiazdy: Procyon i Gomeisa. Procyon to jedna z najjaśniejszych gwiazd nocnego nieba.'),
   'Tau': dict(pl='Byk', tier=2, desc='Rozpoznasz go po czerwonawym Aldebaranie — oku Byka — oraz gromadzie Hjady układającej się w literę „V". W pobliżu błyszczą Plejady.'),
@@ -32,8 +32,10 @@ META = {
   'Lep': dict(pl='Zając', tier=3, desc='Mały gwiazdozbiór u stóp Oriona, nisko nad południowym horyzontem — często pomijany, choć łatwy do znalezienia.'),
   'Lyr': dict(pl='Lutnia', tier=3, desc='Mały gwiazdozbiór z Wegą — jedną z najjaśniejszych gwiazd nieba. W grudniu widoczny wieczorem nisko nad północnym zachodem.'),
   'Aql': dict(pl='Orzeł', tier=3, desc='Rozpoznasz go po jasnym Altairze. W grudniu zachodzi wczesnym wieczorem — szukaj go nisko na zachodzie zaraz po zmroku.'),
+  'WozW': dict(pl='Wielki Wóz', tier=1, asteryzm=True, parent='UMa', desc='Najsłynniejszy asteryzm nocnego nieba — siedem jasnych gwiazd z gwiazdozbioru Wielkiej Niedźwiedzicy. Przedłużenie linii Merak–Dubhe (tylnej ściany wozu) wskazuje Gwiazdę Polarną.'),
+  'WozM': dict(pl='Mały Wóz', tier=2, asteryzm=True, parent='UMi', desc='Asteryzm z Gwiazdą Polarną na końcu ogonka — pokrywa się z gwiazdozbiorem Małej Niedźwiedzicy. Gwiazda Polarna stoi nieruchomo nad północnym horyzontem.'),
 }
-ORDER = ['Ori','Cas','UMa','Gem','CMi','Tau','Aur','Per','And','Peg','Cyg','UMi','CMa','Leo','Tri','Ari','Cep','Cnc','Lep','Lyr','Aql']
+ORDER = ['WozW','Ori','Cas','UMa','Gem','CMi','WozM','Tau','Aur','Per','And','Peg','Cyg','UMi','CMa','Leo','Tri','Ari','Cep','Cnc','Lep','Lyr','Aql']
 
 # --- gwiazdy: indeksujemy zrodlowe ---
 star_list = []
@@ -60,6 +62,7 @@ def snap(ra, dec):
 cons_out = {}
 figure_stars = set()
 for cid in ORDER:
+    if cid in ('WozW', 'WozM'): continue
     f = [x for x in lines_src if x['id'] == cid][0]
     edges = set()
     for seg in f['geometry']['coordinates']:
@@ -71,6 +74,23 @@ for cid in ORDER:
     for a, b in edges:
         figure_stars.add(a); figure_stars.add(b)
     cons_out[cid] = edges
+
+# --- asteryzmy: Wielki Woz (podzbior UMa) i Maly Woz (= geometria UMi) ---
+def find_star_by_name(nm):
+    for i, s in enumerate(star_list):
+        if s['name'] == nm: return i
+    raise KeyError(nm)
+
+WOZW_PAIRS = [('Dubhe', 'Merak'), ('Merak', 'Phecda'), ('Phecda', 'Megrez'), ('Megrez', 'Dubhe'),
+              ('Megrez', 'Alioth'), ('Alioth', 'Mizar'), ('Mizar', 'Alkaid')]
+wozw_edges = set()
+for n1, n2 in WOZW_PAIRS:
+    a, b = find_star_by_name(n1), find_star_by_name(n2)
+    wozw_edges.add((min(a, b), max(a, b)))
+cons_out['WozW'] = sorted(wozw_edges)
+cons_out['WozM'] = cons_out['UMi']  # Maly Woz pokrywa sie z figura UMi
+for a, b in cons_out['WozW'] + list(cons_out['WozM']):
+    figure_stars.add(a); figure_stars.add(b)
 
 # --- wybierz gwiazdy do renderingu: mag<=5.2 + wszystkie gwiazdy figur ---
 keep = set()
@@ -94,7 +114,11 @@ for cid in ORDER:
     fs = sorted(set(x for e in cons_out[cid] for x in e))
     fs = [remap[i] for i in fs]
     m = META[cid]
-    out_cons.append(dict(id=cid, pl=m['pl'], tier=m['tier'], desc=m['desc'], edges=edges, stars=fs))
+    entry = dict(id=cid, pl=m['pl'], tier=m['tier'], desc=m['desc'], edges=edges, stars=fs)
+    if m.get('asteryzm'):
+        entry['asterism'] = True
+        entry['parent'] = m['parent']
+    out_cons.append(entry)
 
 data = dict(lat=50.0614, lon=19.9366, stars=out_stars, constellations=out_cons)
 

@@ -37,6 +37,19 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
             return out;
         }, cid, count);
         for (const e of edges) {
+            /* mechanika lancuchowa: odkliknij aktywne zaznaczenie przed nowa para */
+            const sel = await page.evaluate(() => {
+                const t = window.__skytest;
+                const s = t.state.draw.selStar;
+                if (s < 0) return null;
+                const p = t.starXY()[s];
+                const r = document.getElementById('sky').getBoundingClientRect();
+                return { x: p.x + r.left, y: p.y + r.top };
+            });
+            if (sel) {
+                await page.mouse.click(sel.x, sel.y);
+                await new Promise(r => setTimeout(r, 60));
+            }
             await page.mouse.click(e.ax, e.ay);
             await new Promise(r => setTimeout(r, 80));
             await page.mouse.click(e.bx, e.by);

@@ -34,12 +34,19 @@ function readConfig() {
             3: document.getElementById('tier3').checked,
         },
         magCut: parseFloat(document.getElementById('set-magcut').value),
+        starNames: document.getElementById('set-starnames') ? document.getElementById('set-starnames').checked : true,
     };
 }
 
 function computePoolPrint(cfg) {
     const jd = gameJDprint(cfg.hour);
-    return CONS.filter(c => cfg.tiers[c.tier] && visibilityFracPrint(c, jd) >= 0.75).map(c => c.id);
+    let list = CONS.filter(c => cfg.tiers[c.tier] && visibilityFracPrint(c, jd) >= 0.75);
+    const ids = new Set(list.map(c => c.id));
+    list = list.filter(c => ![...ids].some(id => {
+        const e = CON_BY_ID[id];
+        return e.asterism && e.parent === c.id;
+    }));
+    return list.map(c => c.id);
 }
 
 function shuffleArr(arr) {
@@ -204,6 +211,39 @@ function drawPrintMap(canvas, mode, cfg, pool, numbering) {
             ctx.stroke();
         });
     }
+
+    /* podpisy najwazniejszych gwiazd */
+    const STAR_LABELS_PRINT = {
+        Polaris: 'Gwiazda Polarna', Sirius: 'Syriusz', Betelgeuse: 'Betelgeza', Rigel: 'Rigel',
+        Aldebaran: 'Aldebaran', Capella: 'Kapella', Procyon: 'Procion', Castor: 'Kastor',
+        Pollux: 'Polluks', Deneb: 'Deneb', Vega: 'Wega', Altair: 'Altair', Regulus: 'Regulus',
+        Mizar: 'Mizar', Algol: 'Algol', Dubhe: 'Dubhe', Merak: 'Merak',
+    };
+    if (cfg.starNames !== false) {
+        ctx.font = '23px system-ui, sans-serif';
+        const placed = [];
+        for (let i = 0; i < STARS.length; i++) {
+            const nm = STARS[i][4];
+            if (!nm || !STAR_LABELS_PRINT[nm]) continue;
+            const p = pos.stars[i];
+            if (!p.vis) continue;
+            if (STARS[i][2] > cfg.magCut) continue;
+            const label = STAR_LABELS_PRINT[nm];
+            const w = ctx.measureText(label).width;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            let bx = p.x + 12 * S, by = p.y - 34 * S;
+            const hh = 30 * S;
+            const overlap = placed.some(r => bx < r.x + r.w && bx + w + 10 > r.x && by < r.y + r.h && by + hh > r.y);
+            if (overlap) by = p.y + 8 * S;
+            ctx.fillStyle = 'rgba(255,255,255,0.82)';
+            ctx.fillRect(bx - 4, by - hh / 2, w + 10, hh);
+            ctx.fillStyle = 'rgba(0,0,0,0.75)';
+            ctx.fillText(label, bx + 1, by);
+            placed.push({ x: bx - 4, y: by - hh / 2, w: w + 10, h: hh });
+        }
+    }
+
 
     /* centroidy */
     function centroid(con) {

@@ -25,6 +25,8 @@ CONS.forEach(c => {
 const ALIASES = {
     'UMa': ['wielki woz', 'wielki woz z gwiazdami', 'woz'],
     'UMi': ['maly woz'],
+    'WozW': ['wielka niedzwiedzica', 'asteryzm wielkiego wozu'],
+    'WozM': ['mala niedzwiedzica', 'maly woz z gwiazdami'],
     'Ori': ['orion mysliwy'],
     'Cas': ['kasiopeja'],
 };
@@ -43,6 +45,7 @@ const state = {
     startTime: Date.now(),
     sound: true,
     showPlanets: true,
+    showStarNames: true,
     dirty: true,
     // tryb rysuj
     draw: null,
@@ -82,9 +85,14 @@ function visibilityFrac(con, jd) {
 
 function computePool() {
     const jd = gameJD(state.hourGame);
-    state.pool = CONS
-        .filter(c => state.tiers[c.tier] && visibilityFrac(c, jd) >= 0.75)
-        .map(c => c.id);
+    let list = CONS.filter(c => state.tiers[c.tier] && visibilityFrac(c, jd) >= 0.75);
+    /* asteryzm (np. Wielki Woz) wypiera z puli pelny gwiazdozbior (np. Wielka Niedzwiedzice) */
+    const ids = new Set(list.map(c => c.id));
+    list = list.filter(c => !(c.asterism === undefined && [...ids].some(id => {
+        const e = CON_BY_ID[id];
+        return e.asterism && e.parent === c.id;
+    })));
+    state.pool = list.map(c => c.id);
 }
 
 /* ---------------- projekcja i cache pozycji ---------------- */
@@ -349,6 +357,51 @@ const PLANET_COLORS = {
     Jupiter: '#f4e4c1', Saturn: '#e8cf92',
 };
 
+/* najwazniejsze gwiazdy — podpisy na niebie (polskie formy tam, gdzie uzywane) */
+const STAR_LABELS = {
+    Polaris: 'Gwiazda Polarna', Sirius: 'Syriusz', Betelgeuse: 'Betelgeza', Rigel: 'Rigel',
+    Aldebaran: 'Aldebaran', Capella: 'Kapella', Procyon: 'Procion', Castor: 'Kastor',
+    Pollux: 'Polluks', Deneb: 'Deneb', Vega: 'Wega', Altair: 'Altair', Regulus: 'Regulus',
+    Mizar: 'Mizar', Algol: 'Algol', Dubhe: 'Dubhe', Merak: 'Merak',
+};
+let labeledStars = [];  // {idx, label} — wypelniane przy starcie
+
+function initLabeledStars() {
+    labeledStars = [];
+    STARS.forEach((s, i) => {
+        if (s[4] && STAR_LABELS[s[4]]) labeledStars.push({ idx: i, label: STAR_LABELS[s[4]] });
+    });
+}
+
+function drawStarNames() {
+    if (!state.showStarNames) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(CX, CY, RAD, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.font = '10px "Avenir Next", system-ui, sans-serif';
+    const placed = [];
+    labeledStars.forEach(ls => {
+        if (!starVisibleToRender(ls.idx)) return;
+        const p = starXY[ls.idx];
+        if (!p.vis) return;
+        const w = ctx.measureText(ls.label).width;
+        /* domyslnie nad gwiazda; przy kolizji z inna etykieta — pod gwiazda */
+        let bx = p.x + 4, by = p.y - 14;
+        const overlap = placed.some(r => bx < r.x + r.w && bx + w + 6 > r.x && by < r.y + r.h && by + 13 > r.y);
+        let ty;
+        if (overlap) { by = p.y + 5; ty = p.y + 17; } else ty = p.y - 3;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillStyle = 'rgba(3,7,14,0.65)';
+        ctx.fillRect(bx, by, w + 6, 13);
+        ctx.fillStyle = 'rgba(185,205,235,0.85)';
+        ctx.fillText(ls.label, bx + 3, ty);
+        placed.push({ x: bx, y: by, w: w + 6, h: 13 });
+    });
+    ctx.restore();
+}
+
 function drawPlanets() {
     if (!state.showPlanets) return;
     ctx.save();
@@ -422,6 +475,7 @@ function render(now) {
     drawBackground();
     drawStars();
     drawPlanets();
+    drawStarNames();
 
     const mode = state.mode;
 
@@ -645,7 +699,7 @@ function renderPanel() {
     if (m === 'rysuj') {
         html += `<div class="panel-section">
           <h3>Tryb 1 — Narysuj i nazwij</h3>
-          <p>Klikaj gwiazdy, aby połączyć je liniami w gwiazdozbiór. Prawidłowe linie zostają na niebie, błędne kosztują punkt. Gdy uznasz, że figura jest gotowa, naciśnij <b>„Gotowe"</b> i wpisz nazwę.</p>
+          <p>Klikaj gwiazdy, aby połączyć je liniami — rysujesz jak ołówkiem: po każdej linii możesz kontynuować od ostatniej gwiazdy. Kliknięcie zaznaczonej gwiazdy lub pustego nieba kończy ciąg. Błędne linie kosztują punkt. Gdy figura jest gotowa, naciśnij <b>„Gotowe"</b> i wpisz nazwę.</p>
           <div class="stats-line" style="margin-top:8px"><span>Postęp</span><b>${solvedCount()} / ${state.pool.length}</b></div>
           <div class="progress-bar"><div style="width:${solvedCount() / state.pool.length * 100}%"></div></div>
           <div class="stats-line"><span>Narysowane linie</span><b id="draw-edge-count">${state.draw.edges.length}</b></div>
@@ -719,6 +773,10 @@ function renderPanel() {
           <input type="checkbox" id="set-planets" ${state.showPlanets ? 'checked' : ''} style="accent-color:var(--accent);width:16px;height:16px">
         </div>
         <div class="settings-row">
+          <label>Podpisy najważniejszych gwiazd</label>
+          <input type="checkbox" id="set-starnames" ${state.showStarNames ? 'checked' : ''} style="accent-color:var(--accent);width:16px;height:16px">
+        </div>
+        <div class="settings-row">
           <label>Liczba gwiazd na niebie</label>
           <select id="set-magcut">
             <option value="3.4" ${state.magCut === 3.4 ? 'selected' : ''}>mało — łatwiej</option>
@@ -750,6 +808,11 @@ function bindPanelEvents() {
     const sp = document.getElementById('set-planets');
     if (sp) sp.onchange = () => {
         state.showPlanets = sp.checked;
+        state.dirty = true;
+    };
+    const sn = document.getElementById('set-starnames');
+    if (sn) sn.onchange = () => {
+        state.showStarNames = sn.checked;
         state.dirty = true;
     };
 
@@ -929,7 +992,7 @@ function updateNamingBoxNazwij() {
         }
     };
     document.getElementById('name-ok').onclick = submit;
-    input.onkeydown = e => { if (e.key === 'Enter') submit; };
+    input.onkeydown = e => { if (e.key === 'Enter') submit(); };
 }
 
 function showMsg(id, text, cls) {
@@ -966,12 +1029,14 @@ function onCanvasClickRysuj(x, y) {
         state.dirty = true;
         return;
     }
-    /* proba polaczenia */
+    /* proba polaczenia — mechanika lancuchowa: rysujesz jak olowkiem,
+       po kazdej linii mozesz kontynuowac od ostatniej gwiazdy.
+       klikniecie tej samej gwiazdy lub pustego nieba konczy lancuch */
     const a = d.selStar, b = si;
     const k = edgeKey(a, b);
-    d.selStar = -1;
 
     if (d.edges.some(e => edgeKey(e.a, e.b) === k)) {
+        d.selStar = b;
         showHint('Ta linia już jest narysowana', null);
         state.dirty = true;
         return;
@@ -983,12 +1048,14 @@ function onCanvasClickRysuj(x, y) {
         sndBad();
         effects.push({ type: 'badEdge', a, b, t0: performance.now() });
         showHint('Ta linia nie pasuje do żadnego gwiazdozbioru (−1 pkt)', 'bad');
+        d.selStar = a; /* zostajesz przy gwieździe, z której próbowałeś — możesz spróbować innego połączenia */
         refreshDrawStats();
         state.dirty = true;
         return;
     }
-    /* poprawna krawedz */
+    /* poprawna krawedz — lancuch przechodzi na gwiazde b */
     d.edges.push({ a, b });
+    d.selStar = b;
     sndGood();
     refreshDrawStats();
     state.dirty = true;
@@ -1095,7 +1162,7 @@ function updateNamingBox() {
         }
     };
     document.getElementById('draw-name-ok').onclick = submit;
-    input.onkeydown = e => { if (e.key === 'Enter') submit; };
+    input.onkeydown = e => { if (e.key === 'Enter') submit(); };
     document.getElementById('draw-giveup').onclick = () => {
         /* pokaz odpowiedz, gwiazdozbior zaliczony tylko za rysunek (+10) */
         d.phase = 'drawing';
@@ -1196,7 +1263,7 @@ canvas.addEventListener('pointerdown', ev => {
 /* ---------------- przełączanie trybów ---------------- */
 
 const MODE_HINTS = {
-    rysuj: 'Klikaj gwiazdy, aby narysować gwiazdozbiór — potem wpisz jego nazwę',
+    rysuj: 'Klikaj gwiazdy i rysuj jak ołówkiem — klik zaznaczonej gwiazdy kończy ciąg',
     nazwij: 'Kliknij zaznaczony gwiazdozbiór i wpisz jego nazwę',
     przeciagnij: 'Przeciągnij nazwy z panelu na gwiazdozbiory',
     nauka: 'Klikaj gwiazdozbiory, aby poznać ich nazwy i ciekawostki',
@@ -1247,6 +1314,7 @@ window.addEventListener('resize', resize);
 
 if (window.innerWidth <= 900) panel.classList.add('collapsed');
 
+initLabeledStars();
 computePool();
 chipOrder = shuffle(state.pool);
 resize();
