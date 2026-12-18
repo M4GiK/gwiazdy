@@ -1,0 +1,6 @@
+# artefakty robocze
+build/node_modules/
+build/shots/
+build/*.json
+build/package*.json
+.DS_Store
