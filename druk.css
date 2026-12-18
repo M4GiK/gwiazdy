@@ -55,20 +55,20 @@ body {
 .sheet-title.key { color: #000; background: #ddd; padding: 1mm 3mm; }
 .sheet-meta { font-size: 13px; }
 
-.instructions { font-size: 11.5px; margin: 2mm 0 1.5mm; line-height: 1.35; }
+.instructions { font-size: 11.5px; margin: 1.6mm 0 1.2mm; line-height: 1.35; }
 
 .map-box { text-align: center; }
 .map-box canvas {
-  width: 176mm;
-  height: 176mm;
+  width: 172mm;
+  height: 172mm;
 }
 
-.answer-block { margin-top: 2mm; }
+.answer-block { margin-top: 1.5mm; }
 .answer-title { font-size: 12.5px; font-weight: 700; margin-bottom: 2mm; }
 
-.blank-lines { display: flex; flex-direction: column; gap: 5.5mm; }
-.blank-line { border-bottom: 1px solid #000; height: 5mm; }
-.blank-lines.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 5.5mm 8mm; }
+.blank-lines { display: flex; flex-direction: column; gap: 4.2mm; }
+.blank-line { border-bottom: 1px solid #000; height: 4.2mm; }
+.blank-lines.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4.2mm 8mm; }
 
 .num-table { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm 7mm; }
 .num-cell { display: flex; align-items: flex-end; gap: 2.5mm; font-size: 13px; }
@@ -85,10 +85,10 @@ body {
 }
 .num-cell .ln { flex: 1; border-bottom: 1px solid #000; height: 5.5mm; }
 
-.match-table { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3.2mm 9mm; }
+.match-table { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.4mm 9mm; }
 .match-cell { display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; border-bottom: 1px solid #999; padding-bottom: 1mm; }
 .match-cell .box {
-  width: 11mm; height: 7mm;
+  width: 11mm; height: 6.2mm;
   border: 1.4px solid #000;
   border-radius: 2px;
   margin-left: 4mm;
@@ -119,3 +119,8 @@ body {
   .sheet { border-top: 1px dashed #bbb; margin-top: 20px; }
   .sheet:first-of-type { border-top: none; }
 }
+
+/* duza pula — geststszy uklad */
+.match-table.dense { grid-template-columns: repeat(3, 1fr); gap: 2mm 6mm; }
+.match-table.dense .match-cell { font-size: 12px; }
+.num-table.dense { grid-template-columns: repeat(4, 1fr); gap: 3mm 5mm; }

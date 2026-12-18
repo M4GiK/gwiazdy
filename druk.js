@@ -286,7 +286,7 @@ function generate() {
     document.querySelectorAll('.hour-print').forEach(el => el.textContent = cfg.hour + ':00');
 
     /* puste linie — karta 1 */
-    const blankCount = Math.min(pool.length + 2, 14);
+    const blankCount = Math.min(pool.length + 1, 13);
     const bl = document.getElementById('blank-lines-draw');
     bl.className = 'blank-lines' + (blankCount > 7 ? ' cols' : '');
     bl.innerHTML = Array.from({ length: blankCount }, () => '<div class="blank-line"></div>').join('');
@@ -299,6 +299,8 @@ function generate() {
 
     /* lista nazw do dopasowania — karta 3 (losowa kolejnosc, niezalezna) */
     const mt = document.getElementById('match-table');
+    mt.classList.toggle('dense', pool.length > 13);
+    document.getElementById('num-table').classList.toggle('dense', pool.length > 13);
     const namesShuffled = shuffleArr(pool);
     mt.innerHTML = namesShuffled.map(cid =>
         `<div class="match-cell"><span>${CON_BY_ID[cid].pl}</span><span class="box"></span></div>`
