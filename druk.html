@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gwiazdozbiory — wersja drukowana</title>
+<link rel="stylesheet" href="druk.css">
+</head>
+<body>
+
+<div class="controls no-print">
+  <h1>🖨 Wersja drukowana — karty zawodów</h1>
+  <div class="controls-row">
+    <label>Godzina (CET):
+      <select id="set-hour">
+        <option>17</option><option>18</option><option>19</option>
+        <option selected>20</option><option>21</option><option>22</option><option>23</option>
+      </select>
+    </label>
+    <label>Poziomy:
+      <label class="chk"><input type="checkbox" id="tier1" checked> łatwe</label>
+      <label class="chk"><input type="checkbox" id="tier2" checked> średnie</label>
+      <label class="chk"><input type="checkbox" id="tier3"> trudne</label>
+    </label>
+    <label>Gwiazdy tła:
+      <select id="set-magcut">
+        <option value="3.4">mało — łatwiej</option>
+        <option value="4.2" selected>średnio</option>
+        <option value="5.2">realistycznie</option>
+      </select>
+    </label>
+    <button id="regen-btn">↻ Generuj ponownie</button>
+    <button id="print-btn" class="primary">🖨 Drukuj / PDF</button>
+  </div>
+  <p class="hint">Karty 1–3 to arkusze dla zawodników (drukuj tyle kopii, ile drużyn), karta 4 to klucz odpowiedzi dla organizatora.
+  Numeracja na kartach 2 i 3 jest wspólna i zgodna z kluczem. Wydrukuj w skali 100% na A4.</p>
+  <p class="hint"><a href="index.html">← powrót do aplikacji interaktywnej</a></p>
+</div>
+
+<!-- KARTA 1: rysowanie -->
+<section class="sheet">
+  <header class="sheet-head">
+    <div class="sheet-title">Gwiazdozbiory — karta zawodnika · zadanie 1: <b>narysuj i nazwij</b></div>
+    <div class="sheet-meta">Drużyna: ____________________ &nbsp;&nbsp; Punkty: ________</div>
+  </header>
+  <p class="instructions">Na mapie nieba (Kraków, 19.12.2026, godz. <span class="hour-print"></span>) odszukaj znane ci gwiazdozbiory.
+  <b>Ołówkiem połącz ich gwiazdy liniami</b>, a nazwy wpisz w ramce pod mapą. Planety są podpisane — potraktuj je jako punkty orientacyjne.</p>
+  <div class="map-box"><canvas id="canvas-blank" width="1700" height="1700"></canvas></div>
+  <div class="answer-block">
+    <div class="answer-title">Wynalezione gwiazdozbiory — nazwy:</div>
+    <div class="blank-lines" id="blank-lines-draw"></div>
+  </div>
+</section>
+
+<!-- KARTA 2: nazywanie -->
+<section class="sheet">
+  <header class="sheet-head">
+    <div class="sheet-title">Gwiazdozbiory — karta zawodnika · zadanie 2: <b>nazwij zaznaczone</b></div>
+    <div class="sheet-meta">Drużyna: ____________________ &nbsp;&nbsp; Punkty: ________</div>
+  </header>
+  <p class="instructions">Na mapie zaznaczono linie gwiazdozbiorów i oznaczono je numerami.
+  <b>Wpisz nazwy</b> przy odpowiednich numerach w tabeli pod mapą.</p>
+  <div class="map-box"><canvas id="canvas-numbered" width="1700" height="1700"></canvas></div>
+  <div class="answer-block">
+    <div class="answer-title">Nazwy gwiazdozbiorów:</div>
+    <div class="num-table" id="num-table"></div>
+  </div>
+</section>
+
+<!-- KARTA 3: dopasowywanie -->
+<section class="sheet">
+  <header class="sheet-head">
+    <div class="sheet-title">Gwiazdozbiory — karta zawodnika · zadanie 3: <b>dopasuj nazwy</b></div>
+    <div class="sheet-meta">Drużyna: ____________________ &nbsp;&nbsp; Punkty: ________</div>
+  </header>
+  <p class="instructions">Mapa jest taka sama jak w zadaniu 2. Obok każdej nazwy z listy pod mapą
+  <b>wpisz numer</b> odpowiadającego jej gwiazdozbioru.</p>
+  <div class="map-box"><canvas id="canvas-numbered2" width="1700" height="1700"></canvas></div>
+  <div class="answer-block">
+    <div class="answer-title">Wpisz właściwy numer przy każdej nazwie:</div>
+    <div class="match-table" id="match-table"></div>
+  </div>
+</section>
+
+<!-- KARTA 4: klucz -->
+<section class="sheet">
+  <header class="sheet-head">
+    <div class="sheet-title key">KLUCZ ODPOWIEDZI — tylko dla organizatora</div>
+    <div class="sheet-meta">Kraków · 19.12.2026 · godz. <span class="hour-print"></span> CET</div>
+  </header>
+  <div class="map-box"><canvas id="canvas-key" width="1700" height="1700"></canvas></div>
+  <div class="answer-block">
+    <div class="answer-title">Numeracja z kart 2 i 3:</div>
+    <div class="key-table" id="key-table"></div>
+  </div>
+</section>
+
+<script src="astro.js"></script>
+<script src="skydata.js"></script>
+<script src="planets.js"></script>
+<script src="druk.js"></script>
+</body>
+</html>

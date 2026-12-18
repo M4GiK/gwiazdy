@@ -1,0 +1,121 @@
+/* wersja drukowana — czarno-biala, oszczedna na tusz */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  color: #000;
+  background: #fff;
+}
+
+/* ---------- kontrolki ekranowe ---------- */
+.controls {
+  background: #eef3fa;
+  border-bottom: 2px solid #345;
+  padding: 14px 20px;
+}
+.controls h1 { font-size: 18px; margin-bottom: 10px; }
+.controls-row {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.controls select { font-size: 14px; padding: 3px 6px; }
+.chk { font-weight: 400; margin-left: 8px; }
+.controls button {
+  padding: 7px 16px;
+  font-size: 14px;
+  border: 1px solid #345;
+  background: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.controls button.primary { background: #23497a; color: #fff; font-weight: 700; }
+.controls .hint { font-size: 12px; color: #456; margin-top: 8px; }
+.controls a { color: #23497a; }
+
+/* ---------- karty ---------- */
+.sheet {
+  padding: 6mm 4mm 0;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+.sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 2px solid #000;
+  padding-bottom: 2mm;
+  flex-wrap: wrap;
+  gap: 2mm;
+}
+.sheet-title { font-size: 15px; text-transform: uppercase; letter-spacing: 0.5px; }
+.sheet-title.key { color: #000; background: #ddd; padding: 1mm 3mm; }
+.sheet-meta { font-size: 13px; }
+
+.instructions { font-size: 11.5px; margin: 2mm 0 1.5mm; line-height: 1.35; }
+
+.map-box { text-align: center; }
+.map-box canvas {
+  width: 176mm;
+  height: 176mm;
+}
+
+.answer-block { margin-top: 2mm; }
+.answer-title { font-size: 12.5px; font-weight: 700; margin-bottom: 2mm; }
+
+.blank-lines { display: flex; flex-direction: column; gap: 5.5mm; }
+.blank-line { border-bottom: 1px solid #000; height: 5mm; }
+.blank-lines.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 5.5mm 8mm; }
+
+.num-table { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm 7mm; }
+.num-cell { display: flex; align-items: flex-end; gap: 2.5mm; font-size: 13px; }
+.num-cell .n {
+  display: inline-flex;
+  width: 6.5mm; height: 6.5mm;
+  border: 1.4px solid #000;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.num-cell .ln { flex: 1; border-bottom: 1px solid #000; height: 5.5mm; }
+
+.match-table { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3.2mm 9mm; }
+.match-cell { display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; border-bottom: 1px solid #999; padding-bottom: 1mm; }
+.match-cell .box {
+  width: 11mm; height: 7mm;
+  border: 1.4px solid #000;
+  border-radius: 2px;
+  margin-left: 4mm;
+}
+
+.key-table { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm 6mm; font-size: 12px; }
+.key-cell { display: flex; align-items: center; gap: 2mm; }
+.key-cell .n {
+  display: inline-flex;
+  width: 5.5mm; height: 5.5mm;
+  border: 1.2px solid #000;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 10.5px;
+  flex-shrink: 0;
+}
+
+@page { size: A4 portrait; margin: 9mm 8mm; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+@media screen {
+  .sheet { border-top: 1px dashed #bbb; margin-top: 20px; }
+  .sheet:first-of-type { border-top: none; }
+}
