@@ -29,6 +29,13 @@
     <canvas id="sky"></canvas>
     <div id="drag-ghost" class="drag-ghost hidden"></div>
     <div id="sky-hint" class="sky-hint"></div>
+    <div id="time-chip" class="time-chip" title="Godzina na niebie — przesuwanie nie resetuje gry, służy orientacji">
+      <span class="time-chip-label">🕐</span>
+      <button id="time-minus" title="Godzinę wcześniej">−</button>
+      <span id="time-chip-val">20:00</span>
+      <button id="time-plus" title="Godzinę później">+</button>
+      <button id="time-reset" class="hidden" title="Wróć do godziny zawodów">↺</button>
+    </div>
   </div>
   <aside id="panel"></aside>
   <button id="panel-toggle" title="Pokaż/ukryj panel">☰</button>

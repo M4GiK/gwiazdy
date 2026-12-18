@@ -36,7 +36,7 @@ const ALIASES = {
 const state = {
     mode: 'rysuj',
     hourGame: 20,          // godzina CET trybow gry
-    hourView: 20,          // godzina w trybie nauki
+    hourView: 20,          // godzina widoku nieba (wszystkie tryby — przesuwanie nie resetuje gry)
     tiers: { 1: true, 2: true, 3: false },
     magCut: 4.2,
     pool: [],              // id gwiazdozbiorow w grze
@@ -106,7 +106,33 @@ let CX = 0, CY = 0, RAD = 0;
 let starXY = [];  // {x, y, alt, az, vis}
 
 function currentJD() {
-    return gameJD(state.mode === 'nauka' ? state.hourView : state.hourGame);
+    return gameJD(state.hourView);
+}
+
+/* wspolna zmiana godziny widoku — nie rusza puli, punktow ani postepu */
+function setViewHour(h) {
+    state.hourView = Math.max(17, Math.min(23, h));
+    computePositions();
+    state.dirty = true;
+    updateTimeChip();
+    const slider = document.getElementById('hour-slider');
+    if (slider) {
+        slider.value = state.hourView;
+        const tv = document.querySelector('.time-val');
+        if (tv) tv.textContent = state.hourView + ':00';
+    }
+}
+
+function updateTimeChip() {
+    const val = document.getElementById('time-chip-val');
+    if (!val) return;
+    val.textContent = state.hourView + ':00';
+    const chip = document.getElementById('time-chip');
+    const shifted = state.hourView !== state.hourGame;
+    chip.classList.toggle('shifted', shifted);
+    document.getElementById('time-reset').classList.toggle('hidden', !shifted);
+    document.getElementById('time-minus').disabled = state.hourView <= 17;
+    document.getElementById('time-plus').disabled = state.hourView >= 23;
 }
 
 let planetXY = [];
@@ -826,12 +852,7 @@ function bindPanelEvents() {
     }
     if (state.mode === 'nauka') {
         const slider = document.getElementById('hour-slider');
-        if (slider) slider.oninput = () => {
-            state.hourView = parseInt(slider.value, 10);
-            document.querySelector('.time-val').textContent = state.hourView + ':00';
-            computePositions();
-            state.dirty = true;
-        };
+        if (slider) slider.oninput = () => setViewHour(parseInt(slider.value, 10));
     }
 }
 
@@ -857,8 +878,10 @@ function resetGame(rerender = true) {
     state.selected = null;
     resetDrawState();
     chipOrder = shuffle(state.pool);
+    state.hourView = state.hourGame;
     computePositions();
     state.dirty = true;
+    updateTimeChip();
     if (rerender) renderPanel();
 }
 
@@ -1300,6 +1323,13 @@ document.getElementById('sound-toggle').onclick = function () {
     this.textContent = state.sound ? '🔊' : '🔇';
 };
 
+document.getElementById('time-minus').onclick = () => setViewHour(state.hourView - 1);
+document.getElementById('time-plus').onclick = () => setViewHour(state.hourView + 1);
+document.getElementById('time-reset').onclick = () => {
+    setViewHour(state.hourGame);
+    showHint('Godzina zawodów: ' + state.hourGame + ':00', null);
+};
+
 /* ---------------- timer ---------------- */
 
 setInterval(() => {
@@ -1315,6 +1345,7 @@ window.addEventListener('resize', resize);
 if (window.innerWidth <= 900) panel.classList.add('collapsed');
 
 initLabeledStars();
+updateTimeChip();
 computePool();
 chipOrder = shuffle(state.pool);
 resize();
